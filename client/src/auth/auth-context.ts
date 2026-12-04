@@ -3,7 +3,8 @@ import type { User } from '@/lib/api/types'
 
 export type AuthState =
   | { status: 'loading'; user: null }
-  | { status: 'anonymous'; user: null }
+  /** `signedOut`: the user clicked Sign out (vs. never signed in / session expired). */
+  | { status: 'anonymous'; user: null; signedOut?: boolean }
   | { status: 'authenticated'; user: User }
 
 export type AuthContextValue = AuthState & {

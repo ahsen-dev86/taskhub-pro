@@ -10,8 +10,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient()
   const [state, setState] = useState<AuthState>({ status: 'loading', user: null })
 
-  const signOutLocally = useCallback(() => {
-    setState({ status: 'anonymous', user: null })
+  const signOutLocally = useCallback((signedOut = false) => {
+    setState({ status: 'anonymous', user: null, signedOut })
     queryClient.clear() // don't leave the previous user's tasks in the cache
   }, [queryClient])
 
@@ -54,7 +54,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = useCallback(async () => {
     await authApi.logout()
-    signOutLocally()
+    signOutLocally(true)
   }, [signOutLocally])
 
   const value = useMemo(() => ({ ...state, login, logout }), [state, login, logout])
