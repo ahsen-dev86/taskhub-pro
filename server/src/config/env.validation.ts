@@ -14,5 +14,8 @@ export const envValidationSchema = Joi.object({
   JWT_REFRESH_SECRET: Joi.string().min(16).required(),
   JWT_ACCESS_TTL: Joi.string().default('15m'),
   JWT_REFRESH_TTL: Joi.string().default('7d'),
+  // Comma-separated list of allowed browser origins
   CLIENT_ORIGIN: Joi.string().default('http://localhost:5173'),
+  // Number of proxies in front of the API (0 locally, usually 1 when hosted)
+  TRUST_PROXY: Joi.number().integer().min(0).default(0),
 });

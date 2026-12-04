@@ -28,6 +28,7 @@ export async function createTestApp(): Promise<TestContext> {
     JWT_REFRESH_SECRET: 'test-refresh-secret-0123456789',
     JWT_ACCESS_TTL: '15m',
     JWT_REFRESH_TTL: '7d',
+    CLIENT_ORIGIN: 'http://localhost:5173',
   });
 
   const { AppModule } = await import('../../src/app.module');

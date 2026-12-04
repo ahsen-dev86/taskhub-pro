@@ -7,39 +7,18 @@ import {
 import { InjectModel } from '@nestjs/mongoose';
 import { FilterQuery, Model, SortOrder, Types } from 'mongoose';
 import { AuthUser } from '../auth/auth.types';
-import { TaskPriority, TaskStatus } from '../common/enums';
+import { TaskStatus } from '../common/enums';
 import { BulkUpdateDto } from './dto/bulk-update.dto';
 import { CreateTaskDto, UpdateTaskDto } from './dto/create-task.dto';
 import { ListTasksQuery } from './dto/list-tasks.query';
+import {
+  BulkUpdateResultDto,
+  TaskPageDto,
+  TaskResponseDto,
+} from './dto/task.response';
 import { Task } from './schemas/task.schema';
 import { cursorFilter, decodeCursor, encodeCursor } from './task-cursor';
-import {
-  buildScopeFilter,
-  buildWriteFilter,
-  defaultScope,
-  TaskScope,
-} from './task-scope';
-
-export interface TaskResponse {
-  id: string;
-  orgId: string;
-  owner: { id: string; email: string | null };
-  title: string;
-  status: TaskStatus;
-  priority: TaskPriority;
-  tags: string[];
-  dueDate: Date | null;
-  isOverdue: boolean;
-  createdAt: Date;
-  updatedAt: Date;
-}
-
-export interface TaskPage {
-  items: TaskResponse[];
-  scope: TaskScope;
-  nextCursor: string | null;
-  prevCursor: string | null;
-}
+import { buildScopeFilter, buildWriteFilter, defaultScope } from './task-scope';
 
 type LeanTask = Task & {
   _id: Types.ObjectId;
@@ -50,7 +29,7 @@ type LeanTask = Task & {
 export class TasksService {
   constructor(@InjectModel(Task.name) private readonly tasks: Model<Task>) {}
 
-  async list(user: AuthUser, query: ListTasksQuery): Promise<TaskPage> {
+  async list(user: AuthUser, query: ListTasksQuery): Promise<TaskPageDto> {
     const scope = query.scope ?? defaultScope(user);
     const conditions: FilterQuery<Task>[] = [buildScopeFilter(user, scope)];
 
@@ -106,7 +85,7 @@ export class TasksService {
     };
   }
 
-  async create(user: AuthUser, dto: CreateTaskDto): Promise<TaskResponse> {
+  async create(user: AuthUser, dto: CreateTaskDto): Promise<TaskResponseDto> {
     const created = await this.tasks.create({
       ...dto,
       dueDate: dto.dueDate ? new Date(dto.dueDate) : null,
@@ -121,7 +100,7 @@ export class TasksService {
     user: AuthUser,
     id: string,
     dto: UpdateTaskDto,
-  ): Promise<TaskResponse> {
+  ): Promise<TaskResponseDto> {
     if (Object.keys(dto).length === 0) {
       throw new BadRequestException('Nothing to update');
     }
@@ -159,7 +138,7 @@ export class TasksService {
   async bulkUpdate(
     user: AuthUser,
     dto: BulkUpdateDto,
-  ): Promise<{ matched: number; modified: number }> {
+  ): Promise<BulkUpdateResultDto> {
     const set: Record<string, unknown> = {};
     if (dto.set.status) set.status = dto.set.status;
     if (dto.set.priority) set.priority = dto.set.priority;
@@ -184,7 +163,7 @@ export class TasksService {
   private async findOneOrFail(
     user: AuthUser,
     id: string,
-  ): Promise<TaskResponse> {
+  ): Promise<TaskResponseDto> {
     const task = await this.tasks
       .findOne({ _id: id, ...buildWriteFilter(user) })
       .populate('ownerId', 'email')
@@ -194,7 +173,7 @@ export class TasksService {
     return this.toResponse(task);
   }
 
-  private toResponse(t: LeanTask): TaskResponse {
+  private toResponse(t: LeanTask): TaskResponseDto {
     const owner =
       t.ownerId && 'email' in t.ownerId
         ? { id: t.ownerId._id.toString(), email: t.ownerId.email }

@@ -8,20 +8,12 @@ import { Model } from 'mongoose';
 import { UserDocument } from '../users/schemas/user.schema';
 import { UsersService } from '../users/users.service';
 import { AccessTokenPayload, RefreshTokenPayload } from './auth.types';
+import {
+  LoginResponseDto,
+  PublicUserDto,
+  TokenPairDto,
+} from './dto/auth.response';
 import { RefreshToken } from './schemas/refresh-token.schema';
-
-export interface TokenPair {
-  accessToken: string;
-  refreshToken: string;
-}
-
-export interface PublicUser {
-  id: string;
-  email: string;
-  orgId: string;
-  roles: string[];
-  createdAt: Date;
-}
 
 // Compared against when the email doesn't exist, so a wrong email and a
 // wrong password take about the same time (no user enumeration by timing).
@@ -40,10 +32,7 @@ export class AuthService {
     private readonly refreshTokens: Model<RefreshToken>,
   ) {}
 
-  async login(
-    email: string,
-    password: string,
-  ): Promise<TokenPair & { user: PublicUser }> {
+  async login(email: string, password: string): Promise<LoginResponseDto> {
     const user = await this.users.findByEmailWithPassword(email);
     const valid = await bcrypt.compare(
       password,
@@ -62,7 +51,7 @@ export class AuthService {
    * Presenting an already-revoked token means it was copied and used twice
    * (stolen), so every session of that user is revoked.
    */
-  async refresh(refreshToken: string): Promise<TokenPair> {
+  async refresh(refreshToken: string): Promise<TokenPairDto> {
     const payload = await this.verifyRefreshToken(refreshToken);
     const tokenHash = sha256(refreshToken);
 
@@ -98,7 +87,7 @@ export class AuthService {
     );
   }
 
-  async me(userId: string): Promise<PublicUser> {
+  async me(userId: string): Promise<PublicUserDto> {
     const user = await this.users.findById(userId);
     if (!user) throw new UnauthorizedException('User no longer exists');
     return this.toPublicUser(user);
@@ -106,7 +95,7 @@ export class AuthService {
 
   // --- helpers -------------------------------------------------------------
 
-  private async issueTokens(user: UserDocument): Promise<TokenPair> {
+  private async issueTokens(user: UserDocument): Promise<TokenPairDto> {
     const accessPayload: AccessTokenPayload = {
       sub: user.id,
       email: user.email,
@@ -156,7 +145,7 @@ export class AuthService {
     );
   }
 
-  private toPublicUser(user: UserDocument): PublicUser {
+  private toPublicUser(user: UserDocument): PublicUserDto {
     return {
       id: user.id,
       email: user.email,
