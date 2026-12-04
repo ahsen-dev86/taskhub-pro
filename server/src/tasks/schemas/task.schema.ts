@@ -1,5 +1,5 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { HydratedDocument, Types } from 'mongoose';
+import { HydratedDocument, Schema as MongooseSchema, Types } from 'mongoose';
 import { TaskPriority, TaskStatus } from '../../common/enums';
 
 export type TaskDocument = HydratedDocument<Task>;
@@ -9,7 +9,7 @@ export class Task {
   @Prop({ required: true })
   orgId!: string;
 
-  @Prop({ type: Types.ObjectId, ref: 'User', required: true })
+  @Prop({ type: MongooseSchema.Types.ObjectId, ref: 'User', required: true })
   ownerId!: Types.ObjectId;
 
   @Prop({ required: true, trim: true, minlength: 1, maxlength: 200 })
