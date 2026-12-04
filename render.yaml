@@ -18,6 +18,10 @@ services:
         value: production
       - key: TRUST_PROXY
         value: "1"
+      # The tests' in-memory MongoDB would otherwise download a MongoDB
+      # binary (hundreds of MB) during every build; production never uses it.
+      - key: MONGOMS_DISABLE_POSTINSTALL
+        value: "1"
       - key: MONGODB_URI
         sync: false
       - key: CLIENT_ORIGIN

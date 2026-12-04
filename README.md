@@ -127,7 +127,9 @@ cd server
 npm run test:e2e
 ```
 
-48 end-to-end tests run against the real Nest app and an in-memory MongoDB ([mongodb-memory-server](https://github.com/typegoose/mongodb-memory-server)), seeded with the same data as `npm run seed`. The first run downloads a MongoDB binary, so it takes longer.
+48 end-to-end tests run against the real Nest app and an in-memory MongoDB ([mongodb-memory-server](https://github.com/typegoose/mongodb-memory-server)), seeded with the same data as `npm run seed`.
+
+> **Slow `npm install`?** In `server/`, `npm install` downloads a MongoDB binary for these tests (several hundred MB; it can take a while). To skip it, install with the environment variable `MONGOMS_DISABLE_POSTINSTALL=1`; the binary is then downloaded the first time you run the tests instead.
 
 What they cover:
 
@@ -334,6 +336,7 @@ The repo has a [`render.yaml`](render.yaml) Blueprint: in Render, choose **New â
 - build `npm ci --include=dev && npm run build`, start `npm run start:prod`, root directory `server`
 - health check on `GET /health` (returns 503 if the database is disconnected)
 - `NODE_ENV=production`, `TRUST_PROXY=1` (Render sits behind one proxy), and randomly generated JWT secrets
+- `MONGOMS_DISABLE_POSTINSTALL=1`, so builds skip the test-only MongoDB download
 
 It asks for two values:
 
