@@ -1,5 +1,13 @@
-import { AlertTriangleIcon } from 'lucide-react'
+import { AlertTriangleIcon, MoreHorizontalIcon, PencilIcon, Trash2Icon } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
+import { buttonVariants } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import {
   Table,
   TableBody,
@@ -18,11 +26,24 @@ export function TaskTable({
   tasks,
   caption,
   showOwner,
+  selected,
+  onSelect,
+  onSelectAll,
+  onEdit,
+  onDelete,
 }: {
   tasks: Task[]
   caption: string
   showOwner: boolean
+  selected: ReadonlySet<string>
+  onSelect: (id: string, checked: boolean) => void
+  onSelectAll: (checked: boolean) => void
+  onEdit: (task: Task) => void
+  onDelete: (task: Task) => void
 }) {
+  const selectedCount = tasks.filter((t) => selected.has(t.id)).length
+  const allSelected = tasks.length > 0 && selectedCount === tasks.length
+
   return (
     <Table
       containerProps={{
@@ -37,20 +58,39 @@ export function TaskTable({
       </TableCaption>
       <TableHeader>
         <TableRow>
+          <TableHead className="w-10">
+            <Checkbox
+              aria-label="Select all tasks on this page"
+              checked={allSelected}
+              indeterminate={selectedCount > 0 && !allSelected}
+              onCheckedChange={(checked) => onSelectAll(checked)}
+            />
+          </TableHead>
           <TableHead className="min-w-64">Title</TableHead>
           <TableHead>Status</TableHead>
           <TableHead>Priority</TableHead>
           <TableHead>Due</TableHead>
           {showOwner && <TableHead>Owner</TableHead>}
           <TableHead>Updated</TableHead>
+          <TableHead className="w-10">
+            <span className="sr-only">Actions</span>
+          </TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
         {tasks.map((task) => (
           <TableRow
             key={task.id}
+            data-state={selected.has(task.id) ? 'selected' : undefined}
             className={cn(task.isOverdue && 'bg-destructive/5 hover:bg-destructive/10')}
           >
+            <TableCell>
+              <Checkbox
+                aria-label={`Select "${task.title}"`}
+                checked={selected.has(task.id)}
+                onCheckedChange={(checked) => onSelect(task.id, checked)}
+              />
+            </TableCell>
             <th scope="row" className="p-2 text-left align-middle font-normal">
               <div className="font-medium">{task.title}</div>
               {task.tags.length > 0 && (
@@ -99,6 +139,26 @@ export function TaskTable({
               <time dateTime={task.updatedAt} title={formatDateTime(task.updatedAt)}>
                 {formatRelative(task.updatedAt)}
               </time>
+            </TableCell>
+            <TableCell>
+              <DropdownMenu>
+                <DropdownMenuTrigger
+                  aria-label={`Actions for "${task.title}"`}
+                  className={buttonVariants({ variant: 'ghost', size: 'icon-sm' })}
+                >
+                  <MoreHorizontalIcon aria-hidden />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem onClick={() => onEdit(task)}>
+                    <PencilIcon aria-hidden />
+                    Edit
+                  </DropdownMenuItem>
+                  <DropdownMenuItem variant="destructive" onClick={() => onDelete(task)}>
+                    <Trash2Icon aria-hidden />
+                    Delete
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </TableCell>
           </TableRow>
         ))}

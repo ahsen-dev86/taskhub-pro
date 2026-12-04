@@ -1,5 +1,11 @@
-import { Loader2Icon } from 'lucide-react'
+import { Loader2Icon, PlusIcon } from 'lucide-react'
+import { useState } from 'react'
 import { useAuth } from '@/auth/auth-context'
+import { Button } from '@/components/ui/button'
+import { BulkActionsBar } from '@/features/tasks/BulkActionsBar'
+import { DeleteTaskDialog } from '@/features/tasks/DeleteTaskDialog'
+import { TaskFormDialog } from '@/features/tasks/TaskFormDialog'
+import type { Task } from '@/lib/api/types'
 import { ScopeTabs } from '@/features/tasks/ScopeTabs'
 import { TaskFiltersBar } from '@/features/tasks/TaskFiltersBar'
 import { EmptyState, ErrorState } from '@/features/tasks/TaskListStates'
@@ -24,6 +30,29 @@ export function TasksPage() {
   const page = query.data
   const isRefreshing = query.isFetching && !query.isLoading
 
+  // Dialog state keeps the task while closing, so the text doesn't change
+  // during the close animation. No task in the form = create.
+  const [form, setForm] = useState<{ open: boolean; task?: Task }>({ open: false })
+  const [deleting, setDeleting] = useState<{ open: boolean; task?: Task }>({ open: false })
+
+  // Selection belongs to the page being viewed: any filter or page change
+  // (a new URL) clears it, so a bulk action never hits rows you can't see.
+  const viewKey = JSON.stringify(apiParams)
+  const [selection, setSelection] = useState({ viewKey, ids: new Set<string>() })
+  if (selection.viewKey !== viewKey) setSelection({ viewKey, ids: new Set() })
+  // Only count rows still on screen (one may have moved after a refetch).
+  const selectedIds = (page?.items ?? []).filter((t) => selection.ids.has(t.id)).map((t) => t.id)
+
+  const setSelected = (ids: Set<string>) => setSelection({ viewKey, ids })
+  const toggleOne = (id: string, checked: boolean) => {
+    const ids = new Set(selection.ids)
+    if (checked) ids.add(id)
+    else ids.delete(id)
+    setSelected(ids)
+  }
+  const toggleAll = (checked: boolean) =>
+    setSelected(new Set(checked ? (page?.items ?? []).map((t) => t.id) : []))
+
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -36,7 +65,13 @@ export function TasksPage() {
             />
           )}
         </div>
-        <ScopeTabs scopes={scopes} value={activeScope} onChange={(scope) => update({ scope })} />
+        <div className="flex flex-wrap items-center gap-2">
+          <ScopeTabs scopes={scopes} value={activeScope} onChange={(scope) => update({ scope })} />
+          <Button onClick={() => setForm({ open: true })}>
+            <PlusIcon aria-hidden />
+            New task
+          </Button>
+        </div>
       </div>
 
       <TaskFiltersBar
@@ -45,6 +80,10 @@ export function TasksPage() {
         clearFilters={clearFilters}
         hasActiveFilters={hasActiveFilters}
       />
+
+      {selectedIds.length > 0 && (
+        <BulkActionsBar ids={selectedIds} onDone={() => setSelected(new Set())} />
+      )}
 
       {query.isError ? (
         <ErrorState
@@ -63,6 +102,11 @@ export function TasksPage() {
             tasks={page.items}
             caption={`${SCOPE_LABEL[activeScope]}, sorted by most recently updated`}
             showOwner={activeScope !== 'mine'}
+            selected={selection.ids}
+            onSelect={toggleOne}
+            onSelectAll={toggleAll}
+            onEdit={(task) => setForm({ open: true, task })}
+            onDelete={(task) => setDeleting({ open: true, task })}
           />
         </div>
       )}
@@ -80,6 +124,17 @@ export function TasksPage() {
           onLimit={(limit) => update({ limit })}
         />
       )}
+
+      <TaskFormDialog
+        open={form.open}
+        task={form.task}
+        onOpenChange={(open) => setForm((f) => ({ ...f, open }))}
+      />
+      <DeleteTaskDialog
+        open={deleting.open}
+        task={deleting.task}
+        onOpenChange={(open) => setDeleting((d) => ({ ...d, open }))}
+      />
     </div>
   )
 }
