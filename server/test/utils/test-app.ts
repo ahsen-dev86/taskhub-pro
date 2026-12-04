@@ -6,6 +6,8 @@ import request from 'supertest';
 export interface TestContext {
   app: INestApplication;
   http: () => ReturnType<typeof request>;
+  /** Restore the seed data (for tests that change it). */
+  reseed: () => Promise<void>;
   close: () => Promise<void>;
 }
 
@@ -43,6 +45,9 @@ export async function createTestApp(): Promise<TestContext> {
   return {
     app,
     http: () => request(app.getHttpServer()),
+    reseed: async () => {
+      await seedDatabase(app);
+    },
     close: async () => {
       await app.close();
       // On Windows the temp dir can still be locked; not worth failing over.
