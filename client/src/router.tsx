@@ -1,19 +1,36 @@
 import { createBrowserRouter, Navigate } from 'react-router'
 import { RequireAuth } from '@/auth/RequireAuth'
 import { AppLayout } from '@/components/AppLayout'
-import { LoginPage } from '@/pages/LoginPage'
-import { TasksPage } from '@/pages/TasksPage'
+import { FullPageSpinner } from '@/components/FullPageSpinner'
 
+/**
+ * Each page is its own JS chunk, downloaded the first time its route is
+ * visited: the login screen doesn't load the tasks table, dialogs, etc.
+ */
 export const router = createBrowserRouter([
-  { path: '/login', element: <LoginPage /> },
   {
-    element: <RequireAuth />,
+    // Shown while the first page's chunk downloads.
+    HydrateFallback: FullPageSpinner,
     children: [
       {
-        element: <AppLayout />,
-        children: [{ path: '/tasks', element: <TasksPage /> }],
+        path: '/login',
+        lazy: async () => ({ Component: (await import('@/pages/LoginPage')).LoginPage }),
       },
+      {
+        element: <RequireAuth />,
+        children: [
+          {
+            element: <AppLayout />,
+            children: [
+              {
+                path: '/tasks',
+                lazy: async () => ({ Component: (await import('@/pages/TasksPage')).TasksPage }),
+              },
+            ],
+          },
+        ],
+      },
+      { path: '*', element: <Navigate to="/tasks" replace /> },
     ],
   },
-  { path: '*', element: <Navigate to="/tasks" replace /> },
 ])

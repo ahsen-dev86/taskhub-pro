@@ -108,4 +108,9 @@ describe('App-wide behaviour (e2e)', () => {
       ]),
     );
   });
+
+  it('reports health without a token', async () => {
+    const res = await ctx.http().get('/health').expect(200);
+    expect(res.body).toEqual({ status: 'ok' });
+  });
 });

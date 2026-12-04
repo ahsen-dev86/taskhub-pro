@@ -6,6 +6,7 @@ import { AuthModule } from './auth/auth.module';
 import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
 import { RolesGuard } from './common/guards/roles.guard';
 import { DatabaseModule } from './database/database.module';
+import { HealthController } from './health.controller';
 import { TasksModule } from './tasks/tasks.module';
 import { UsersModule } from './users/users.module';
 
@@ -23,6 +24,7 @@ import { UsersModule } from './users/users.module';
     AuthModule,
     TasksModule,
   ],
+  controllers: [HealthController],
   providers: [
     // Global guards run in this order: rate limit -> authenticate -> roles.
     { provide: APP_GUARD, useClass: ThrottlerGuard },
