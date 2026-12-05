@@ -2,6 +2,8 @@
 
 A multi-tenant task manager: a NestJS + MongoDB API and a React client. It has JWT authentication with refresh-token rotation, role-based access (user / manager / admin), cursor pagination, filters, title search, CRUD and bulk updates.
 
+**Live demo:** https://taskhub-pro-pearl.vercel.app (API: https://taskhub-pro-api.onrender.com, docs at [/docs](https://taskhub-pro-api.onrender.com/docs)). Sign in with any demo account below; the login page has a button for each. The API is on a free plan that sleeps when idle, so the first request can take up to a minute.
+
 > **Short version:** [README-SHORT.md](README-SHORT.md) covers setup, the key decisions and trade-offs, and what I'd improve with more time, on one page.
 
 ## Contents
@@ -343,7 +345,7 @@ It asks for two values:
 | Variable | Value |
 |---|---|
 | `MONGODB_URI` | The Atlas connection string |
-| `CLIENT_ORIGIN` | The Vercel URL, e.g. `https://taskhub-pro.vercel.app` (comma-separate several) |
+| `CLIENT_ORIGIN` | The Vercel URL, e.g. `https://taskhub-pro-pearl.vercel.app` (comma-separate several) |
 
 In Atlas, **Network Access** must allow `0.0.0.0/0`, because Render's free tier has no fixed outgoing IP. The database user's password still protects it.
 

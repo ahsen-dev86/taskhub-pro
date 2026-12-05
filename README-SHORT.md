@@ -2,6 +2,8 @@
 
 NestJS + MongoDB API and React client for multi-tenant task management. The full [README](README.md) has the environment variables, API reference and implementation details.
 
+**Live demo:** https://taskhub-pro-pearl.vercel.app (the free API sleeps when idle; the first request can take up to a minute).
+
 ## Set up and run
 
 You need Node.js 20.19+ or 22.12+ and a MongoDB connection string (a free Atlas cluster or a local `mongod`).
