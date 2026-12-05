@@ -1,28 +1,47 @@
 import { MonitorIcon, MoonIcon, SunIcon } from 'lucide-react'
 import { useTheme } from 'next-themes'
-import { Button } from '@/components/ui/button'
+import { buttonVariants } from '@/components/ui/button'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 
-const ORDER = ['light', 'dark', 'system'] as const
-const ICONS = { light: SunIcon, dark: MoonIcon, system: MonitorIcon }
+const OPTIONS = [
+  { value: 'light', label: 'Light', Icon: SunIcon },
+  { value: 'dark', label: 'Dark', Icon: MoonIcon },
+  { value: 'system', label: 'System', Icon: MonitorIcon },
+] as const
 
-/** Cycles light -> dark -> system. */
+/**
+ * Sun or moon (the theme actually on screen) opens a Light / Dark / System
+ * menu. "System" follows the OS setting and is the default.
+ */
 export function ThemeToggle() {
-  const { theme = 'system', setTheme } = useTheme()
-  const current = (ORDER as readonly string[]).includes(theme)
-    ? (theme as (typeof ORDER)[number])
-    : 'system'
-  const next = ORDER[(ORDER.indexOf(current) + 1) % ORDER.length]
-  const Icon = ICONS[current]
+  const { theme = 'system', resolvedTheme, setTheme } = useTheme()
+  const Icon = resolvedTheme === 'dark' ? MoonIcon : SunIcon
 
   return (
-    <Button
-      variant="ghost"
-      size="icon"
-      onClick={() => setTheme(next)}
-      aria-label={`Theme: ${current}. Switch to ${next}`}
-      title={`Theme: ${current}`}
-    >
-      <Icon aria-hidden />
-    </Button>
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        className={buttonVariants({ variant: 'ghost', size: 'icon' })}
+        aria-label={`Theme: ${theme}`}
+        title="Change theme"
+      >
+        <Icon aria-hidden />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-36">
+        <DropdownMenuRadioGroup value={theme} onValueChange={(value) => setTheme(value)}>
+          {OPTIONS.map(({ value, label, Icon: OptionIcon }) => (
+            <DropdownMenuRadioItem key={value} value={value} closeOnClick>
+              <OptionIcon aria-hidden />
+              {label}
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
   )
 }

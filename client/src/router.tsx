@@ -1,6 +1,5 @@
 import { createBrowserRouter, Navigate } from 'react-router'
 import { RequireAuth } from '@/auth/RequireAuth'
-import { AppLayout } from '@/components/AppLayout'
 import { FullPageSpinner } from '@/components/FullPageSpinner'
 
 /**
@@ -20,7 +19,7 @@ export const router = createBrowserRouter([
         element: <RequireAuth />,
         children: [
           {
-            element: <AppLayout />,
+            lazy: async () => ({ Component: (await import('@/components/AppLayout')).AppLayout }),
             children: [
               {
                 path: '/tasks',
