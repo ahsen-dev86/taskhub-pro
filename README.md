@@ -365,6 +365,8 @@ Import the repo in Vercel with:
 
 [`client/vercel.json`](client/vercel.json) sends every path to `index.html`, so reloading `/tasks` works (the routes exist only in the React app).
 
+On Vercel's free (Hobby) plan, a **private** repository only auto-deploys commits whose Git author is the Vercel account's own GitHub user; commits by anyone else are blocked ("not a member of the team"). Commit with that GitHub account's identity, make the repository public, or redeploy from the Vercel dashboard.
+
 Because the refresh token is sent in the request body rather than a cookie, the client and API work across different domains (vercel.app and onrender.com) with no cookie or `SameSite` setup.
 
 ## Design decisions and trade-offs
